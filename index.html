@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive demo of order reconciliation at Ethico, a green coffee distributor in Korea.">
+<title>Ethico · Green Coffee Operations</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #202921;
+    --muted: #535f55;
+    --green: #213d2d;
+    --lime: #d8e59e;
+    --paper: #f4f3eb;
+    --line: #d9dfd4;
+    --white: #fffef9;
+    font: 16px/1.5 "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header { color: var(--white); background: var(--green); }
+  .wrap { max-width: 1140px; margin-inline: auto; padding-inline: clamp(18px, 5vw, 62px); }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding-block: 20px; border-bottom: 1px solid #577060; }
+  .brand { font-weight: 750; letter-spacing: .2em; }
+  .nav a { color: var(--lime); }
+  .hero { padding-block: clamp(33px, 6vw, 66px); }
+  h1 { font: 500 clamp(42px, 7vw, 76px)/1.04 Georgia, serif; letter-spacing: -.048em; margin: 0 0 15px; }
+  h2, h3, p { margin: 0; }
+  h2 { font-size: 23px; }
+  h3 { font-size: 17px; }
+  .hero p { color: #e5eadb; max-width: 57ch; }
+  main { padding-block: 30px 48px; }
+  .demo-note { color: var(--muted); margin-block: 6px 22px; max-width: 69ch; }
+  .board { display: grid; grid-template-columns: minmax(230px, .42fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--white); overflow: hidden; }
+  .panel-title, .case-detail { padding: 20px 22px; }
+  .panel-title { border-bottom: 1px solid var(--line); }
+  .case-list { list-style: none; padding: 0; margin: 0; }
+  .case-list li + li { border-top: 1px solid var(--line); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .case-button { display: grid; gap: 2px; text-align: left; width: 100%; padding: 13px 21px; background: transparent; border: 0; border-left: 4px solid transparent; }
+  .case-button:hover { background: #f1f4e9; }
+  .case-button[aria-pressed="true"] { background: #eaf0dc; border-left-color: var(--green); font-weight: 700; }
+  .case-id { color: var(--muted); font-size: 12px; letter-spacing: .07em; }
+  .heading-row { display: flex; align-items: start; gap: 9px 14px; justify-content: space-between; flex-wrap: wrap; }
+  .badge { border-radius: 100px; background: #f4e8c8; color: #513c16; font-weight: 700; font-size: 13px; padding: 3px 10px; }
+  .badge[data-state="closed"] { background: #e1edce; color: #2a4825; }
+  .subtitle { color: var(--muted); margin-block: 6px 18px; }
+  .detail-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .detail-table th, .detail-table td { padding: 9px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .detail-table th { width: 39%; padding-right: 12px; color: var(--muted); font-weight: 550; }
+  .finding { background: #f0f2e9; padding: 14px; border-radius: 8px; margin-top: 16px; }
+  .finding p { margin-top: 4px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 17px; }
+  .action { border: 1px solid var(--green); border-radius: 6px; background: var(--green); color: white; padding: 8px 13px; font-weight: 700; }
+  .action.secondary { background: transparent; color: var(--green); }
+  .action:disabled { opacity: .58; cursor: default; }
+  :focus-visible { outline: 3px solid #80671d; outline-offset: 2px; }
+  .result { margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .result:empty { display: none; }
+  .projects { margin-top: 34px; display: grid; gap: 13px; }
+  .projects article { display: grid; grid-template-columns: minmax(190px, .45fr) 1fr; gap: 8px 20px; padding-block: 14px; border-top: 1px solid var(--line); }
+  a { color: #285638; text-underline-offset: 3px; }
+  footer { border-top: 1px solid var(--line); padding-block: 16px 24px; font-size: 14px; }
+  @media (max-width: 650px) {
+    .board, .projects article { grid-template-columns: 1fr; }
+    .panel-title, .case-detail { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand">ETHICO</div>
+      <a href="https://muto.cafe/timer">Live cupping timer ↗</a>
+    </div>
+    <div class="hero">
+      <h1>Green Coffee Operations</h1>
+      <p>A small green coffee distributor in Korea, connecting orders, warehouse dispatch, and its Excel sales ledger.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <h2>Review an order</h2>
+  <p class="demo-note">This interactive demo uses fictional records. Choose a case, compare the three sources, then try the review action.</p>
+  <div class="board">
+    <section class="panel" aria-labelledby="cases-heading">
+      <div class="panel-title"><h3 id="cases-heading">Order queue</h3></div>
+      <ul id="cases" class="case-list"></ul>
+    </section>
+    <section class="panel case-detail" id="case-details" aria-labelledby="case-title">
+      <div class="heading-row">
+        <h3 id="case-title"></h3>
+        <span id="status" class="badge"></span>
+      </div>
+      <p id="case-subtitle" class="subtitle"></p>
+      <table class="detail-table" aria-label="Source comparison">
+        <tbody>
+          <tr><th scope="row">Order</th><td id="order"></td></tr>
+          <tr><th scope="row">Warehouse dispatch</th><td id="dispatch"></td></tr>
+          <tr><th scope="row">Excel sales ledger</th><td id="ledger"></td></tr>
+        </tbody>
+      </table>
+      <div class="finding">
+        <h3 id="finding-title"></h3>
+        <p id="finding"></p>
+      </div>
+      <div class="controls">
+        <button class="action" id="review" type="button"></button>
+        <button class="action secondary" id="reset" type="button">Reset demo</button>
+      </div>
+      <p id="result" class="result" role="status"></p>
+    </section>
+  </div>
+  <noscript>Enable JavaScript to try the three review cases.</noscript>
+
+  <section class="projects" aria-labelledby="projects-heading">
+    <h2 id="projects-heading">What we built</h2>
+    <article>
+      <h3>Green Coffee Operations</h3>
+      <p>The internal app supports order entry, dispatch, quoting, and verified updates to the Excel sales ledger. The demo above illustrates the review workflow.</p>
+    </article>
+    <article>
+      <h3><a href="https://muto.cafe/">Ethico Cupping ↗</a></h3>
+      <p>A coffee tasting event site with a public <a href="https://muto.cafe/timer">multi-table cupping timer</a>. Try the timer even when no event is listed.</p>
+    </article>
+    <article>
+      <h3>Ethico Market Observatory</h3>
+      <p>An internal monitor that collects market observations and flags changes in source pages and coffee offerings for review.</p>
+    </article>
+  </section>
+</main>
+<footer><div class="wrap"><a href="https://www.ethicocoffee.com/">Ethico Coffee ↗</a></div></footer>
+<script>
+  const orders = [
+    {
+      id: 'DEMO-031', title: 'Missing bag', lot: 'Sample lot A · 10 kg bags',
+      order: '3 bags · 30 kg', dispatch: '2 bags recorded · 20 kg', ledger: '30 kg recorded',
+      status: 'Needs review', findingTitle: 'Dispatch is short by 10 kg',
+      finding: 'The ledger agrees with the order. Check the physical shipment before correcting either record.',
+      action: 'Flag warehouse check', outcome: 'Warehouse check queued in this demo. All source records are unchanged.'
+    },
+    {
+      id: 'DEMO-032', title: 'Possible duplicate', lot: 'Sample lot B · 5 kg bags',
+      order: 'DEMO-032 · 1 bag · 5 kg', dispatch: '1 bag · 5 kg',
+      ledger: 'Two rows for DEMO-032 · 5 kg per row',
+      status: 'Needs review', findingTitle: 'Two ledger rows share one order reference',
+      finding: 'The dispatch shows one bag. Check both ledger rows before accepting or removing either entry.',
+      action: 'Flag duplicate review', outcome: 'Duplicate review queued in this demo. Both ledger rows are preserved.'
+    },
+    {
+      id: 'DEMO-033', title: 'Matching records', lot: 'Sample lot C · 5 kg bags',
+      order: '2 bags · 10 kg', dispatch: '2 bags · 10 kg', ledger: '10 kg recorded',
+      status: 'Ready to confirm', findingTitle: 'Quantity agrees across all sources',
+      finding: 'Confirm the review after checking the order, dispatch, and ledger entries.',
+      action: 'Confirm match', outcome: 'Match confirmed in this demo. All source records are unchanged.',
+      canConfirm: true
+    }
+  ];
+
+  const element = (id) => document.getElementById(id);
+  const outcomes = new Set();
+  const cases = element('cases');
+  const status = element('status');
+  const review = element('review');
+  const result = element('result');
+  const buttons = [];
+  let activeOrder = orders[0];
+
+  function renderOrder() {
+    const { id, title, lot, order, dispatch, ledger, findingTitle, finding, action, outcome, canConfirm } = activeOrder;
+    const reviewed = outcomes.has(id);
+    element('case-title').textContent = title;
+    element('case-subtitle').textContent = id + ' · ' + lot;
+    element('order').textContent = order;
+    element('dispatch').textContent = dispatch;
+    element('ledger').textContent = ledger;
+    element('finding-title').textContent = findingTitle;
+    element('finding').textContent = finding;
+    status.textContent = reviewed ? (canConfirm ? 'Confirmed' : 'Flagged for review') : activeOrder.status;
+    status.dataset.state = reviewed ? 'closed' : 'open';
+    review.textContent = action;
+    review.disabled = reviewed;
+    result.textContent = reviewed ? outcome : '';
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.orderId === id)));
+  }
+
+  orders.forEach((order) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const label = document.createElement('span');
+    button.className = 'case-button';
+    button.type = 'button';
+    button.dataset.orderId = order.id;
+    button.setAttribute('aria-controls', 'case-details');
+    label.className = 'case-id';
+    label.textContent = order.id;
+    button.append(label, order.title);
+    button.addEventListener('click', () => {
+      activeOrder = order;
+      renderOrder();
+    });
+    buttons.push(button);
+    item.append(button);
+    cases.append(item);
+  });
+
+  review.addEventListener('click', () => {
+    outcomes.add(activeOrder.id);
+    renderOrder();
+  });
+  element('reset').addEventListener('click', () => {
+    outcomes.clear();
+    activeOrder = orders[0];
+    renderOrder();
+    result.textContent = 'Demo reset.';
+  });
+
+  renderOrder();
+</script>
+</body>
+</html>
