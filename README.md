@@ -4,7 +4,7 @@ Ethico is a small Korean green coffee distributor serving cafés and roasters. W
 
 | Project | What it does | Where to see it |
 | --- | --- | --- |
-| Green Coffee Operations | Order intake, dispatch, quoting, and checked updates to the Excel sales ledger. | Open [the demo source](index.html) or serve this folder locally to try the review workflow. |
+| Green Coffee Operations | Order intake, dispatch, quoting, and checked updates to the Excel sales ledger. | [Open the interactive demo](https://hkyisland.github.io/ethico-builder-portfolio/) · [Demo source](index.html) |
 | Ethico Cupping | A tasting event site and a standalone multi-table timer used to time preparation and brewing. | [Live timer](https://muto.cafe/timer) · [Event site](https://muto.cafe/) |
 | Ethico Market Observatory | An internal monitor that records observations from market sources and surfaces possible changes for review. | Internal project overview |
 
